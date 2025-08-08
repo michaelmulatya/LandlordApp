@@ -7,43 +7,67 @@ import android.widget.Button
 import android.widget.EditText
 import android.widget.TextView
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
+import androidx.databinding.DataBindingUtil
+import androidx.lifecycle.Observer
+import com.example.navigationuidemo2.databinding.AddtenantActivityBinding
 
 class AddTenant : AppCompatActivity() {
+
+    private val viewModel: TenantViewModel by viewModels()
+    private lateinit var tvTenantDetails: TextView
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-        setContentView(R.layout.addtenant_activity)
+//        setContentView(R.layout.addtenant_activity)
+
+        val binding: AddtenantActivityBinding =
+            DataBindingUtil.setContentView(this, R.layout.addtenant_activity)
+        binding.lifecycleOwner = this
+        binding.viewModel = viewModel
+
         Log.d("LIFECYCLE", "AddTenantActivity - onCreate")
 
 
-        val btnBack = findViewById<Button>(R.id.btnBack)
+//        val btnBack = findViewById<Button>(R.id.btnBack)
 
-        btnBack.setOnClickListener {
-            val totalTenants = 1
-            val totalRent = 5000
+        binding.btnBack.setOnClickListener {
+            finish()
+//            val totalTenants = 1
+//            val totalRent = 5000
 
-            val intent = Intent(this, MainActivity::class.java)
-            intent.putExtra("TotalTenants",totalTenants)
-            intent.putExtra("TotalRent", totalRent)
-            startActivity(intent)
+///            intent.putExtra("TotalTenants",totalTenants)
+//            intent.putExtra("TotalRent", totalRent)
+//            startActivity(intent)
         }
 
 
-        val tvDisplayTenantInfo = findViewById<TextView>(R.id.tvAddTenantInfo)
-        val btnAddTenant = findViewById<Button>(R.id.button)
-        val fullName = findViewById<EditText>(R.id.fullName)
-        val unitNumber = findViewById<EditText>(R.id.unitNumber)
-        val fullRent = findViewById<EditText>(R.id.fullRent)
+//        val tvDisplayTenantInfo = findViewById<TextView>(R.id.tvAddTenantInfo)
+//        val btnAddTenant = findViewById<Button>(R.id.button)
+//        val fullName = findViewById<EditText>(R.id.fullName)
+//        val unitNumber = findViewById<EditText>(R.id.unitNumber)
+//        val fullRent = findViewById<EditText>(R.id.fullRent)
+        tvTenantDetails = findViewById(R.id.tvAddTenantInfo)
 
-        btnAddTenant.setOnClickListener {
+        binding.button.setOnClickListener {
 
-            val etFullName = fullName.text.toString()
-            val etUnitNumber = unitNumber.text.toString()
-            val etFullRent = fullRent.text.toString()
+            val etFullName = binding.fullName.text.toString()
+            val etUnitNumber = binding.unitNumber.text.toString()
+            val etFullRent = binding.fullRent.text.toString()
 
-            val tenantInfo = "Name: $etFullName\nUnit: $etUnitNumber\nRent: $etFullRent\n\n"
-            tvDisplayTenantInfo.append(tenantInfo)
+
+            viewModel.tenantInfo.observe(this, Observer { updatedText ->
+                binding.tvAddTenantInfo.text = updatedText })
+
+
+//            viewModel.addTenant(etFullName, etUnitNumber, etFullRent)
+//            binding.tvAddTenantInfo.text = viewModel.tenantDetails
+
+//            val tenantInfo = "Name: $etFullName\nUnit: $etUnitNumber\nRent: $etFullRent\n\n"
+//            tvDisplayTenantInfo.append(tenantInfo)
+            viewModel.addTenant(etFullName, etUnitNumber, etFullRent)
         }
 
 
